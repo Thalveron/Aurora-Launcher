@@ -14,7 +14,8 @@ final class ScrollingLyricsView extends View {
  private String song="";
  private int index=Integer.MIN_VALUE,base=0xFF79E8FF;
  private float progress,offset;
- private ValueAnimator scroll,highlight;
+ private ValueAnimator scroll;
+ private long syncBaseMs,frameMs;private float syncBaseProgress,rate,lastAmount;
  private final float fullscreenScale;
  private final Typeface boldFont=Typeface.create("sans-serif",Typeface.BOLD);
  private final Typeface normalFont=Typeface.create("sans-serif",Typeface.NORMAL);
@@ -48,27 +49,45 @@ final class ScrollingLyricsView extends View {
   }else lines=next.clone();
   song=track;index=at;base=color;
   amount=Float.isNaN(amount)?0:Math.max(0,Math.min(1,amount));
-  if(highlight!=null)highlight.cancel();
-  if(newRow||Math.abs(amount-progress)>.3f)progress=amount;
-  else if(Math.abs(amount-progress)>.01f){
-   highlight=ValueAnimator.ofFloat(progress,amount);highlight.setDuration(180);
-   highlight.setInterpolator(new android.view.animation.LinearInterpolator());
-   highlight.addUpdateListener(a->{progress=(float)a.getAnimatedValue();invalidate();});highlight.start();
-  }else progress=amount;
+  // The music app samples the song position every 200ms. The old code eased towards each sample
+  // over 180ms, so the fill trailed the singing by roughly one character. Instead, lock onto the
+  // sample and predict forward from the measured rate until the next one arrives: one float per
+  // frame, no animator allocation, and 30fps later instead of the old ~60fps easing.
+  long now=android.os.SystemClock.elapsedRealtime();
+  if(newRow){
+   if(!sameSong)rate=0;
+   progress=amount;frameMs=now;syncBaseMs=now;syncBaseProgress=amount;
+  }else{
+   if(amount+0.02f<lastAmount){syncBaseMs=now;syncBaseProgress=amount;rate=0;}
+   else if(now-syncBaseMs>=100){float measured=(amount-syncBaseProgress)/(now-syncBaseMs);if(measured>=0&&measured<=.02f)rate=measured;}
+   progress=amount;frameMs=now;
+  }
+  lastAmount=amount;
   invalidate();
  }
  void clear(){Arrays.fill(lines,"");index=Integer.MIN_VALUE;stop();invalidate();}
- void stop(){if(scroll!=null)scroll.cancel();if(highlight!=null)highlight.cancel();offset=0;}
+ void stop(){if(scroll!=null)scroll.cancel();offset=0;rate=0;frameMs=0;syncBaseMs=0;}
  @Override protected void onSizeChanged(int w,int h,int ow,int oh){
   mask.setShader(new LinearGradient(0,0,0,h,new int[]{0x00FFFFFF,0x99FFFFFF,0xFFFFFFFF,0xFFFFFFFF,0x99FFFFFF,0x00FFFFFF},new float[]{0,.1f,.26f,.74f,.9f,1},Shader.TileMode.CLAMP));
   mask.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
  }
  @Override protected void onDraw(Canvas c){
-  if(fullscreenScale<=0||"side".equals(layout)){drawSide(c);return;}
-  if(index<0)return;
-  if("bottom-one".equals(layout)){drawBottomOne(c);return;}
-  drawBottomTwo(c);
+  advance();
+  if(fullscreenScale<=0||"side".equals(layout))drawSide(c);
+  else if(index<0)return;
+  else if("bottom-one".equals(layout))drawBottomOne(c);
+  else drawBottomTwo(c);
+  // 30fps is smooth enough for a karaoke fill and halves the software-layer redraws the old
+  // 180ms easing needed. Stop completely once the line is done, hidden or detached.
+  if(animating())postInvalidateDelayed(33);
  }
+ private void advance(){
+  long now=android.os.SystemClock.elapsedRealtime(),dt=now-frameMs;
+  if(dt<=0)return;
+  frameMs=now;
+  if(rate>0)progress=Math.min(1f,progress+rate*dt);
+ }
+ private boolean animating(){return rate>0&&progress<.999f&&index>=0&&isShown()&&getWindowVisibility()==VISIBLE;}
  private void drawSide(Canvas c){
   int layer=c.saveLayer(0,0,getWidth(),getHeight(),null);
   int current=fullscreenScale>0?4:3;

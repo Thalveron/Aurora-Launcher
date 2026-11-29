@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "latest": {
-    "version": "0.4.102",
-    "versionCode": 250,
+    "version": "0.4.103",
+    "versionCode": 251,
     "minSdk": 26,
-    "url": "https://github.com/Thalveron/Aurora-Launcher/releases/download/v0.4.102/Aurora-Launcher-v0.4.102.apk",
-    "sha256": "41208a47ad660e4e38a3c3e975ca03fd68357aa4b5a19e03fa191aa7f787185a",
+    "url": "https://github.com/Thalveron/Aurora-Launcher/releases/download/v0.4.103/Aurora-Launcher-v0.4.103.apk",
+    "sha256": "7d6a8563cc79babdfcbb538713d69897ff0c4cd2b08dcfcca940beb77621b503",
     "bytes": 47724953,
-    "notes": "Aurora Launcher v0.4.102\n\n- 全屏播放器「上/下两行」歌词：每一行唱完后立即换上下一条歌词，不再等另一行也唱完才一起换。\n- 其余歌词样式（侧栏七行、单行）保持不变。\n"
+    "notes": "Aurora Launcher v0.4.103\n\n- 桌面/全屏歌词点亮改为本地预测推进：不再用 180ms 缓动去追每 200ms 一次的进度，点亮落后约 1 个字的问题基本消除。\n- 按电视低配优化：30fps 上限、每帧只算一个 float、不再创建动画对象/监听器；行唱完、隐藏、切后台自动停止刷新。\n- 行级时间戳歌词本身的均匀填充限制不变（只有逐字时间戳的歌词才能完全跟唱）。\n"
   },
   "history": []
 }
