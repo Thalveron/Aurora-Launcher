@@ -89,7 +89,7 @@ final class ScrollingLyricsView extends View {
  private void drawBottomTwo(Canvas c){
   int current=fullscreenScale>0?4:3;
   boolean second=(index&1)!=0;
-  int upperSlot=second?current-1:current,lowerSlot=second?current:current+1;
+  int upperSlot=second?current+1:current,lowerSlot=second?current:current+1;
   String upper=upperSlot>=0?lines[upperSlot]:"",lower=lowerSlot<lines.length?lines[lowerSlot]:"";
   if(TextUtils.isEmpty(upper)&&TextUtils.isEmpty(lower))return;
   float density=getResources().getDisplayMetrics().density;
@@ -103,8 +103,7 @@ final class ScrollingLyricsView extends View {
   if(align==1)start=inset;
   else if(align==2)start=Math.max(inset,getWidth()-inset-fit);
   else start=Math.max(inset,(getWidth()-fit)/2f);
-  int sung=highlightColor;
-  drawAt(c,upper,upperSize,start,getHeight()*.72f,second?sung:base,255,!second);
+  drawAt(c,upper,upperSize,start,getHeight()*.72f,base,255,!second);
   if(!TextUtils.isEmpty(lower)){
    float x=start+upperWidth+gap;
    if(x+lowerWidth>start+available)x=Math.max(start,start+available-lowerWidth);

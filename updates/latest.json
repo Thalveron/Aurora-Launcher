@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "latest": {
-    "version": "0.4.101",
-    "versionCode": 249,
+    "version": "0.4.102",
+    "versionCode": 250,
     "minSdk": 26,
-    "url": "https://github.com/Thalveron/Aurora-Launcher/releases/download/v0.4.101/Aurora-Launcher-v0.4.101.apk",
-    "sha256": "779bf163db0f057e3efb05cffdcefdef90823a990145d0a8f189e40bcc181f1a",
+    "url": "https://github.com/Thalveron/Aurora-Launcher/releases/download/v0.4.102/Aurora-Launcher-v0.4.102.apk",
+    "sha256": "41208a47ad660e4e38a3c3e975ca03fd68357aa4b5a19e03fa191aa7f787185a",
     "bytes": 47724953,
-    "notes": "Aurora Launcher v0.4.101\n\n- 屏保修复：恢复 0.4.98/0.4.99 误删的 WebView 初始化（JavaScript、DOM 存储、媒体自动播放、本地会话 Cookie、加载提示、错误兜底），屏保不再 15 秒超时退出；补齐 weatherIcon() 定义，修复“屏保加载失败”。\n- 屏保天气图标改为彩色内联矢量 SVG：太阳金黄、云朵浅蓝、雨滴蓝色、雪花淡蓝、雷电黄色；阴天/雾用更深的蓝灰云。\n- 图标加轻微投影，浅色壁纸下也清晰；尺寸微调到 1.15em。\n"
+    "notes": "Aurora Launcher v0.4.102\n\n- 全屏播放器「上/下两行」歌词：每一行唱完后立即换上下一条歌词，不再等另一行也唱完才一起换。\n- 其余歌词样式（侧栏七行、单行）保持不变。\n"
   },
   "history": []
 }
