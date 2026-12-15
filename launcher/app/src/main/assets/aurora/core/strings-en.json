@@ -2069,5 +2069,8 @@
   "正在读取全屏设置…": "Loading fullscreen settings…",
   "全部歌曲": "All songs",
   "歌曲菜单": "Song menu",
-  "Wi-Fi 密码": "Wi-Fi Password"
+  "Wi-Fi 密码": "Wi-Fi Password",
+  "桌面歌词字体大小（%）": "Desktop lyric font size (%)",
+  "歌词字号": "Lyrics font size",
+  "按比例缩放全屏歌词，100 为默认。": "Scales fullscreen lyrics; 100 is the default."
 }

@@ -106,6 +106,7 @@
   const lyricsAlign=element('select');lyricsAlign.id='fullscreen-lyrics-align';
   [['center','居中'],['left','靠左'],['right','靠右']].forEach(function(pair){var option=element('option',pair[1]);option.value=pair[0];lyricsAlign.append(option);});
   const lyricsLayout=element('select');lyricsLayout.id='fullscreen-lyrics-layout';
+  const lyricsSize=element('input');lyricsSize.type='number';lyricsSize.min=50;lyricsSize.max=200;lyricsSize.id='fullscreen-lyrics-size';
   [['side','右侧滚动（默认）'],['bottom-one','下方一行'],['bottom-two','下方两行错落']].forEach(function(pair){var option=element('option',pair[1]);option.value=pair[0];lyricsLayout.append(option);});
   const specStyle=element('select');
   [['bars','渐变柱状'],['wave','流动波线'],['mirror','镜面频谱'],['dots','光点'],['ring','环形']].forEach(function(pair){var option=element('option',pair[1]);option.value=pair[0];specStyle.append(option);});
@@ -128,6 +129,7 @@
     ui.row('歌词位置','居中、靠左或靠右；右侧滚动时同样生效。',lyricsAlign),
     ui.row('隐藏歌词','只保留专辑图片与频谱。',hideLyrics),
     ui.row('歌词样式','右侧滚动为原版；下方一行/两行错落适合沉浸歌词。',lyricsLayout),
+    ui.row('歌词字号','按比例缩放全屏歌词，100 为默认。',lyricsSize),
     themeStatus]);
   const spectrumCard=ui.card('全屏音乐频谱','与屏保同一套 5 种频谱参数，单独保存。',[
     ui.row('显示全屏音乐频谱','关闭后全屏不显示频谱，也不占用音频捕获。',spectrumEnabled),
@@ -183,7 +185,7 @@
     const plain=element('div');plain.className='asset';plain.append(element('label','默认背景'));pick(plain,'','默认背景');
     items.filter(a=>a.id!==selected).forEach(a=>pick(tileFor(a),a.id,a.name));
   };
-  [delay,hideCover,hideLyrics,spectrumEnabled,lyricsAlign,lyricsLayout,specStyle,specColor,specColor2,specOpacity,specSize,specAngle].forEach(function(control){control.disabled=true;});
+  [delay,hideCover,hideLyrics,spectrumEnabled,lyricsAlign,lyricsLayout,lyricsSize,specStyle,specColor,specColor2,specOpacity,specSize,specAngle].forEach(function(control){control.disabled=true;});
   api.request('music/fullscreen').then(initial=>{
     full=ui.draft('fullscreen-music',{label:'全屏音乐播放',initial,render(value){
       delay.value=value.minutes;
@@ -192,6 +194,7 @@
       spectrumEnabled.checked=value.spectrumEnabled!==false;
       lyricsAlign.value=value.lyricsAlign||'center';
       lyricsLayout.value=value.lyricsLayout||'side';
+      lyricsSize.value=value.lyricsSize==null?100:value.lyricsSize;
       const spec=value.spectrum||{};
       specStyle.value=spec.style||'wave';
       specColor.update(spec.color||'#55DDFFFF');
@@ -201,7 +204,7 @@
       specAngle.value=spec.angle==null?315:spec.angle;
       window.AuroraFullscreenGallery();
     },save:value=>api.request('music/fullscreen',value)});
-    [delay,hideCover,hideLyrics,spectrumEnabled,lyricsAlign,lyricsLayout,specStyle,specColor,specColor2,specOpacity,specSize,specAngle].forEach(function(control){control.disabled=false;});
+    [delay,hideCover,hideLyrics,spectrumEnabled,lyricsAlign,lyricsLayout,lyricsSize,specStyle,specColor,specColor2,specOpacity,specSize,specAngle].forEach(function(control){control.disabled=false;});
     full.set(full.value);window.AuroraFullscreenGallery();
   }).catch(error=>{themeStatus.textContent=error.message;window.AuroraFullscreenGallery();});
   delay.onchange=()=>full.patch({minutes:Number(delay.value)});
@@ -210,6 +213,7 @@
   spectrumEnabled.onchange=()=>full&&full.patch({spectrumEnabled:spectrumEnabled.checked});
   lyricsAlign.onchange=()=>full&&full.patch({lyricsAlign:lyricsAlign.value});
   lyricsLayout.onchange=()=>full&&full.patch({lyricsLayout:lyricsLayout.value});
+  lyricsSize.oninput=()=>{var n=Number(lyricsSize.value);if(Number.isFinite(n))full&&full.patch({lyricsSize:Math.max(50,Math.min(200,n))});};
   specStyle.onchange=()=>patchSpectrum({style:specStyle.value});
   specOpacity.oninput=()=>{var n=Number(specOpacity.value);if(Number.isFinite(n))patchSpectrum({opacity:Math.max(0,Math.min(100,n))});};
   specSize.oninput=()=>{var n=Number(specSize.value);if(Number.isFinite(n))patchSpectrum({size:Math.max(30,Math.min(200,n))});};

@@ -13,7 +13,7 @@ final class ScrollingLyricsView extends View {
  private String[] lines=new String[7];
  private String song="";
  private int index=Integer.MIN_VALUE,base=0xFF79E8FF;
- private float progress,offset;
+ private float progress,offset,fontScale=1f;
  private ValueAnimator scroll;
  private long syncBaseMs,frameMs;private float syncBaseProgress,rate,lastAmount;
  private final float fullscreenScale;
@@ -63,6 +63,7 @@ final class ScrollingLyricsView extends View {
    progress=amount;frameMs=now;
   }
   lastAmount=amount;
+  fontScale=Math.max(.5f,Math.min(2f,(fullscreenScale>0?DesktopMusicScreen.prefs(getContext()):getContext().getSharedPreferences(Config.SETTINGS_NAME,0)).getInt("lyrics_size",100)/100f));
   invalidate();
  }
  void clear(){Arrays.fill(lines,"");index=Integer.MIN_VALUE;stop();invalidate();}
@@ -94,7 +95,7 @@ final class ScrollingLyricsView extends View {
   float dp=getResources().getDisplayMetrics().density,step=getHeight()/(float)lines.length;
   for(int i=0;i<lines.length;i++){
    String line=lines[i];if(TextUtils.isEmpty(line))continue;
-   float size=fullscreenScale>0?(i==current?36:30)*fullscreenScale:(i==current?17:14)*dp;
+   float size=fullscreenScale>0?(i==current?36:30)*fullscreenScale*fontScale:(i==current?17:14)*dp*fontScale;
    float centerY=(i+.5f+offset)*step;
    drawLine(c,line,size,centerY,i==current?base:0xFFD4E2EF,i==current?255:190,align,i==current,0);
   }
@@ -102,7 +103,7 @@ final class ScrollingLyricsView extends View {
  }
  private void drawBottomOne(Canvas c){
   int current=fullscreenScale>0?4:3;
-  float size=Math.min(getHeight()*.58f,32*fullscreenScale);
+  float size=Math.min(getHeight()*.58f,32*fullscreenScale*fontScale);
   drawLine(c,lines[current],size,getHeight()*.70f,base,255,align,true,0);
  }
  private void drawBottomTwo(Canvas c){
@@ -113,7 +114,7 @@ final class ScrollingLyricsView extends View {
   if(TextUtils.isEmpty(upper)&&TextUtils.isEmpty(lower))return;
   float density=getResources().getDisplayMetrics().density;
   float inset=getWidth()*.05f,available=Math.max(1f,getWidth()-2*inset),gap=density*4f;
-  float upperSize=32*fullscreenScale,lowerSize=32*fullscreenScale;
+  float upperSize=32*fullscreenScale*fontScale,lowerSize=32*fullscreenScale*fontScale;
   float upperWidth=measure(upper,upperSize,true),lowerWidth=measure(lower,lowerSize,true);
   float span=upperWidth+(TextUtils.isEmpty(lower)?0:gap+lowerWidth);
   // No font shrinking: when the pair is too wide, the lower row slides left under the upper one.

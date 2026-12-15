@@ -52,6 +52,7 @@ final class DesktopMusicScreen {
                 .put("hideCover",p.getBoolean("hide_cover",false))
                 .put("lyricsAlign",p.getString("lyrics_align","center"))
                 .put("lyricsLayout",p.getString("lyrics_layout","side"))
+                .put("lyricsSize",p.getInt("lyrics_size",100))
                 .put("hideLyrics",p.getBoolean("hide_lyrics",false))
                 .put("spectrumEnabled",p.getBoolean("spectrum_enabled",true))
                 .put("spectrum",spectrum);
@@ -71,7 +72,7 @@ final class DesktopMusicScreen {
     private static String signature(JSONObject value){
         JSONObject spec=value.optJSONObject("spectrum");
         return value.optInt("minutes")+"|"+value.optString("background","")+"|"+value.optBoolean("hideCover")+"|"
-                +value.optBoolean("hideLyrics")+"|"+value.optBoolean("spectrumEnabled",true)+"|"+value.optString("lyricsAlign","")+"|"+value.optString("lyricsLayout","")+"|"
+                +value.optBoolean("hideLyrics")+"|"+value.optBoolean("spectrumEnabled",true)+"|"+value.optString("lyricsAlign","")+"|"+value.optString("lyricsLayout","")+"|"+value.optInt("lyricsSize",100)+"|"
                 +(spec==null?"-":spec.optString("style","")+"|"+spec.optString("color","")+"|"+spec.optString("color2","")+"|"
                 +spec.optInt("opacity")+"|"+spec.optInt("size")+"|"+spec.optInt("angle")+"|"+spec.optJSONArray("stops"));
     }
@@ -90,7 +91,7 @@ final class DesktopMusicScreen {
         }
     }
     static JSONObject save(Context c,JSONObject b)throws Exception{
-        AuroraSettings.only(b,"minutes","background","hideCover","hideLyrics","lyricsAlign","lyricsLayout","spectrum","spectrumEnabled");
+        AuroraSettings.only(b,"minutes","background","hideCover","hideLyrics","lyricsAlign","lyricsLayout","lyricsSize","spectrum","spectrumEnabled");
         android.content.SharedPreferences.Editor edit=prefs(c).edit();
         if(b.has("minutes")){int m=b.getInt("minutes");if(m!=0&&m!=1&&m!=3&&m!=5&&m!=8)throw new IllegalArgumentException("时间无效");edit.putInt("minutes",m);}
         if(b.has("background")){String id=b.getString("background");if(!id.isEmpty())AuroraLibrary.file(c,id,"background");edit.putString("background",id);}
@@ -99,6 +100,7 @@ final class DesktopMusicScreen {
         if(b.has("hideLyrics")){if(!(b.get("hideLyrics") instanceof Boolean))throw new IllegalArgumentException("隐藏歌词必须是开关值");edit.putBoolean("hide_lyrics",b.getBoolean("hideLyrics"));}
         if(b.has("lyricsAlign")){String value=b.getString("lyricsAlign");if(!java.util.Arrays.asList("center","left","right").contains(value))throw new IllegalArgumentException("歌词对齐方式无效");edit.putString("lyrics_align",value);}
         if(b.has("lyricsLayout")){String value=b.getString("lyricsLayout");if(!java.util.Arrays.asList("side","bottom-one","bottom-two").contains(value))throw new IllegalArgumentException("歌词样式无效");edit.putString("lyrics_layout",value);}
+        if(b.has("lyricsSize")){if(!(b.get("lyricsSize") instanceof Number))throw new IllegalArgumentException("歌词字号必须是百分比数值");int value=b.getInt("lyricsSize");AuroraSettings.range(value,50,200);edit.putInt("lyrics_size",value);}
         if(b.has("spectrum")){JSONObject value=b.getJSONObject("spectrum");validSpectrum(value);edit.putString("spectrum",value.toString());}
         edit.apply();return settings(c);
     }

@@ -43,6 +43,7 @@ final class WebSettings {
         f.put(field("launcher:music_card_position","播放卡片位置","music","select",l.getInt("music_card_position",0),0,2,"靠左","居中","靠右"));
         f.put(field("launcher:lyrics_color","歌词未唱部分颜色","music","color",hex(l.getInt("lyrics_color",0xFF79E8FF)),0,0));
         f.put(field("launcher:lyrics_highlight","歌词逐字高亮颜色","music","color",hex(l.getInt("lyrics_highlight",0xFFFFD166)),0,0));
+        f.put(field("launcher:lyrics_size","桌面歌词字体大小（%）","music","number",l.getInt("lyrics_size",100),50,200));
         f.put(field("ambient:enabled","启用背景音乐","ambient","boolean",a.getBoolean("enabled",false),0,0));
         f.put(field("ambient:continuous","在桌面持续播放","ambient","boolean",a.getBoolean("continuous",false),0,0));
         f.put(field("ambient:minutes","无操作多少分钟后播放","ambient","minutes",a.getInt("minutes",5),3,10));

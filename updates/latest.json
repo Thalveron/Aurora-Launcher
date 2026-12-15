@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "latest": {
-    "version": "0.4.105",
-    "versionCode": 253,
+    "version": "0.4.106",
+    "versionCode": 254,
     "minSdk": 26,
-    "url": "https://github.com/Thalveron/Aurora-Launcher/releases/download/v0.4.105/Aurora-Launcher-v0.4.105.apk",
-    "sha256": "3ba160648132b1bd71585c73c22ebf90eb75d190072a8bc5c3f6d5132ebcbacc",
+    "url": "https://github.com/Thalveron/Aurora-Launcher/releases/download/v0.4.106/Aurora-Launcher-v0.4.106.apk",
+    "sha256": "af72408b958353b5c4c95d618771850b80c452389a9cafcda7c93487fb906a2b",
     "bytes": 47729049,
-    "notes": "Aurora Launcher v0.4.105\n\n- 播放卡片与全屏播放器频谱：优先使用 Aurora 音乐广播的音频会话 ID 创建 Visualizer，在 NVIDIA SHIELD 等 Dolby/HDMI 直通设备上也能拿到真实 PCM 频谱。\n- 音乐没有广播会话 ID（旧版音乐 App）时仍回退到全局输出，行为不变。\n- 会话变化或音乐 App 重启后自动重建 Visualizer。\n"
+    "notes": "Aurora Launcher v0.4.106\n\n- 桌面歌词字号：「播放卡片与歌词」新增“桌面歌词字体大小（%）”，50～200，默认 100。\n- 全屏歌词字号：「全屏音乐播放」新增“歌词字号”，50～200，按比例缩放全屏播放器里的侧栏/下方一行/下方两行歌词。\n- 两个字号都实时生效（无需重启桌面），并且按当前主题单独保存全屏设置。\n"
   },
   "history": []
 }
