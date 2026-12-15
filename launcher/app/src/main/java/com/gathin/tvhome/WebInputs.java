@@ -2,6 +2,12 @@ package com.gathin.tvhome;
 import android.content.*;import java.io.*;import org.json.*;
 final class WebInputs{
  private static String command(Context c)throws Exception{File file=new File(WebApps.staging(c),"tcl-inputs.jar");try(InputStream in=c.getAssets().open("tcl-inputs.jar");OutputStream out=new FileOutputStream(file)){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}return "CLASSPATH="+file.getPath()+" app_process /system/bin TclInputs";}
+ static String activeInput(Context c)throws Exception{
+  String s=TvAdb.shell(c,command(c));int start=s.indexOf("TV_INPUT_JSON:");if(start<0)throw new IOException("电视没有返回输入源状态");
+  JSONArray inputs=new JSONArray(s.substring(start+14).split("[\\r\\n]",2)[0]);
+  for(int i=0;i<inputs.length();i++){JSONObject item=inputs.getJSONObject(i);if(item.optBoolean("active")&&item.optString("id").startsWith("EN_TCL_"))return item.optString("id");}
+  return "";
+ }
  private static String valid(String id){if(!id.matches("EN_TCL_(HDMI[1-4]|AV[12])"))throw new IllegalArgumentException("输入源无效");return id;}
  static void name(Context c,String id,String name){valid(id);if(name.length()>60||name.matches(".*[\\p{Cntrl}].*"))throw new IllegalArgumentException("设备名称限60字");android.content.SharedPreferences.Editor e=c.getSharedPreferences("input_devices",0).edit();if(name.trim().isEmpty())e.remove(id);else e.putString(id,name.trim());if(!e.commit())throw new IllegalStateException("设备名称保存失败");}
  static synchronized JSONArray list(Context c)throws Exception{

@@ -7,11 +7,11 @@ final class IdleStandby {
  private static boolean started;private static volatile long enabledAt=SystemClock.uptimeMillis(),lastActivity=enabledAt,lastAttempt,lastPoll,warningDeadline;
  private static volatile String reason="尚未启用";private static volatile boolean playbackProtected;
  private static android.view.WindowManager overlayManager;
- private static volatile long previewUntil,cancelHomeUntil;
+ private static volatile long previewUntil,cancelHomeUntil,lastExternalCheck,externalUnsupportedUntil;
  private static Runnable warningTask;private static long armedDeadline;
  private static StandbyCountdownView overlay;private static int consumedKey=-1;
  static synchronized void start(Context c){if(started)return;started=true;Context app=c.getApplicationContext();worker.scheduleWithFixedDelay(()->poll(app),2,1,java.util.concurrent.TimeUnit.SECONDS);}
- static void desktopResumed(){enabledAt=lastActivity=SystemClock.uptimeMillis();dismiss();}
+ static void desktopResumed(){enabledAt=lastActivity=SystemClock.uptimeMillis();lastExternalCheck=0;dismiss();}
  static long idleMillis(){return Math.max(0,SystemClock.uptimeMillis()-Math.max(enabledAt,lastActivity));}
  static boolean enabled(Context c){return c.getSharedPreferences("idle_standby",0).getBoolean("enabled",false);}
  static int minutes(Context c){int m=c.getSharedPreferences("idle_standby",0).getInt("minutes",15);return m==20||m==30?m:15;}
@@ -68,6 +68,13 @@ final class IdleStandby {
    playbackProtected=StandbyPlayback.protectedNow(c);
    if(playbackProtected){enabledAt=SystemClock.uptimeMillis();dismiss();reason="正在播放音视频，暂停计时";return;}
    long deadline=Math.max(enabledAt,lastActivity)+StandbyTiming.delay(minutes(c));now=SystemClock.uptimeMillis();
+   // A TV used as the display for an HDMI box (or AV) sees no TV-side input while the box is
+   // in use. Ask the TV which input source is active and hold the countdown when it is external.
+   long externalInterval=now>=deadline-60_000L?15_000L:120_000L;
+   if(now-lastExternalCheck>=externalInterval&&now>=externalUnsupportedUntil){
+    lastExternalCheck=now;String active="";try{active=WebInputs.activeInput(c);}catch(Exception unsupported){externalUnsupportedUntil=now+600_000L;}
+    if(!active.isEmpty()){enabledAt=now;dismiss();reason="外部输入源 "+active.replace("EN_TCL_","")+" 正在使用，暂停计时";return;}
+   }
    if(!StandbyTiming.warning(deadline,now)){if(warningDeadline>0)dismiss();arm(c,deadline);reason="计时中";return;}
    if(warningDeadline==0){show(deadline);WebAudit.record(c,"127.0.0.1","自动待机倒计时",minutes(c)+"分钟 · 最后60秒",200);}
    else if(warningDeadline!=deadline){dismiss();reason="已取消待机，重新计时";return;}
@@ -77,6 +84,8 @@ final class IdleStandby {
    if(latest<0||!fresh.contains("mWakefulness=Awake")){dismiss();return;}
    lastActivity=Math.max(lastActivity,latest);
    if(!enabled(c)||HomeKeyService.current==null||StandbyPlayback.protectedNow(c)||warningDeadline!=deadline||SystemClock.uptimeMillis()-Math.max(enabledAt,lastActivity)<StandbyTiming.delay(minutes(c)))return;
+   String active="";try{active=WebInputs.activeInput(c);}catch(Exception ignored){}
+   if(!active.isEmpty()){dismiss();enabledAt=SystemClock.uptimeMillis();reason="外部输入源 "+active.replace("EN_TCL_","")+" 正在使用，暂停待机";return;}
    lastAttempt=now;SystemControl backend=AuroraHttp.controls(c).select("standby");
    if(warningDeadline!=deadline)return;
    WebAudit.record(c,"127.0.0.1",minutes(c)+"分钟无操作自动待机",backend.name(),200);reason="已发送待机指令";backend.powerStandby();desktopResumed();
