@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "latest": {
-    "version": "0.4.104",
-    "versionCode": 252,
+    "version": "0.4.105",
+    "versionCode": 253,
     "minSdk": 26,
-    "url": "https://github.com/Thalveron/Aurora-Launcher/releases/download/v0.4.104/Aurora-Launcher-v0.4.104.apk",
-    "sha256": "38c3fd7c6482d7186f2080e03ab64eb102e9de69439fa823f480253ae353cb98",
+    "url": "https://github.com/Thalveron/Aurora-Launcher/releases/download/v0.4.105/Aurora-Launcher-v0.4.105.apk",
+    "sha256": "3ba160648132b1bd71585c73c22ebf90eb75d190072a8bc5c3f6d5132ebcbacc",
     "bytes": 47729049,
-    "notes": "Aurora Launcher v0.4.104\n\n- 无操作自动待机：电视正在显示 HDMI/AV 等外部输入源（比如电视盒子）时暂停计时，不再弹出“即将进入待机”或把电视送进待机。\n- 通过 TCL 电视的原生输入源接口判断当前信号源；其它设备上该检查失败时自动忽略，原有计时不变。\n- 最后 60 秒倒计时、遥控取消、播放音视频时暂停等行为保持不变。\n"
+    "notes": "Aurora Launcher v0.4.105\n\n- 播放卡片与全屏播放器频谱：优先使用 Aurora 音乐广播的音频会话 ID 创建 Visualizer，在 NVIDIA SHIELD 等 Dolby/HDMI 直通设备上也能拿到真实 PCM 频谱。\n- 音乐没有广播会话 ID（旧版音乐 App）时仍回退到全局输出，行为不变。\n- 会话变化或音乐 App 重启后自动重建 Visualizer。\n"
   },
   "history": []
 }

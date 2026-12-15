@@ -14,7 +14,7 @@ final class AudioSpectrumView extends View {
     private final Handler handler=new Handler(Looper.getMainLooper());
     private Visualizer visualizer;
     private byte[] fft;
-    private boolean active,playing,failed;
+    private boolean active,playing,failed;private int sessionId=-1,failedSession=-2;
     private int frames,style,size=100,opacity=65,color1,color2,angle=315;private boolean sharedSaver;
     /** A caller-supplied spectrum (fullscreen player); overrides the saved desktop/saver colours. */
     private org.json.JSONObject customSpectrum;
@@ -33,10 +33,13 @@ final class AudioSpectrumView extends View {
     private void release(){if(visualizer!=null){try{visualizer.release();}catch(RuntimeException ignored){}visualizer=null;}}
     private void capture(){
         if(!playing){java.util.Arrays.fill(targets,0);return;}
-        if(visualizer==null&&!failed)try{
-            visualizer=new Visualizer(0);int[] range=Visualizer.getCaptureSizeRange();int size=Math.min(1024,range[1]);
+        int wanted=AuroraData.desktopSessionId;
+        if(visualizer!=null&&wanted!=sessionId)release();
+        if(visualizer==null&&(!failed||wanted!=failedSession))try{
+            sessionId=wanted;
+            visualizer=new Visualizer(sessionId>0?sessionId:0);int[] range=Visualizer.getCaptureSizeRange();int size=Math.min(1024,range[1]);
             visualizer.setCaptureSize(size);visualizer.setScalingMode(Visualizer.SCALING_MODE_NORMALIZED);visualizer.setEnabled(true);fft=new byte[size];
-        }catch(RuntimeException e){failed=true;release();android.util.Log.w("TvHomeSpectrum","Output spectrum unavailable",e);}
+        }catch(RuntimeException e){failed=true;failedSession=wanted;release();android.util.Log.w("TvHomeSpectrum","Output spectrum unavailable",e);}
         if(visualizer==null)return;
         try{
             if(visualizer.getFft(fft)!=Visualizer.SUCCESS)return;

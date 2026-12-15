@@ -33,12 +33,13 @@ import java.util.Map;
 final class AuroraData {
     private static volatile boolean weatherLoading;
     private static volatile long weatherRetryAt;
+    static volatile int desktopSessionId;
     private static volatile JSONArray lyricLines=new JSONArray();
     private static volatile int lyricIndex=-1;private static volatile float lyricProgress;private static volatile String lyricSong="";
     static void lyrics(Intent intent) {
         String[] lines=intent.getStringArrayExtra("window");
         lyricLines=lines==null?new JSONArray():new JSONArray(java.util.Arrays.asList(lines));
-        lyricIndex=lines!=null&&lines.length==7?3:intent.getIntExtra("index",-1);lyricProgress=intent.getFloatExtra("progress",0);lyricSong=intent.getStringExtra("song");
+        lyricIndex=lines!=null&&lines.length==7?3:intent.getIntExtra("index",-1);lyricProgress=intent.getFloatExtra("progress",0);lyricSong=intent.getStringExtra("song");desktopSessionId=intent.getIntExtra("audioSessionId",0);
     }
     static JSONObject time(Context c)throws Exception {
         AuroraServices.time(c);ZonedDateTime now=java.time.Instant.ofEpochMilli(AuroraServices.now()).atZone(ZoneId.of(AuroraServices.zone(c)));
